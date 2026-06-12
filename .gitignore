@@ -1,1 +1,5 @@
 git
+nvim/.nvimlog
+nvim/.claude/
+nvim/.codex/
+nvim/.agents/
