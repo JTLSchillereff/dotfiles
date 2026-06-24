@@ -52,11 +52,38 @@ Copy Mode
 
 Sessions
 - prefix n            prompt for a new session name, then create it
+- prefix s            built-in tmux session picker
 - prefix f            open tmux-sessionizer helper in a new window
 - Plugin installed: tmux-sessionx
   - configured bind is prefix o
   - note: tmux also uses prefix o for next pane, so if sessionx is active on prefix o, that overlaps with the normal tmux binding
   - if prefix o does not move to next pane, that plugin binding is the reason
+
+Multiple Sessions
+- Think of each tmux session as a separate project workspace.
+- Good session names are project names: dotfiles, api, website, notes.
+- prefix o            open tmux-sessionx fuzzy session/project switcher
+- prefix s            open tmux's built-in session picker
+- prefix $            rename current session
+- prefix d            detach from tmux without closing the session
+
+Useful Session Commands
+- tmux ls                                      list sessions
+- tmux new -s project-name                    create a session
+- tmux new -s project-name -c ~/path/project  create a session in a directory
+- tmux attach -t project-name                 attach to an existing session
+- tmux new -A -s project-name -c ~/path       attach if it exists, create if not
+- tmux rename-session -t old-name new-name    rename a session
+- tmux kill-session -t project-name           close a session
+
+Save And Restore Sessions
+- Plugin installed: tmux-resurrect
+- Plugin installed: tmux-continuum
+- prefix Ctrl-s       manually save all tmux sessions
+- prefix Ctrl-r       restore the latest saved tmux state
+- Continuum auto-saves periodically and auto-restores on startup.
+- Resurrect saves the whole tmux server state, not one project at a time.
+- That means all sessions, windows, panes, paths, and captured pane contents are saved together.
 
 Reload Config
 - prefix r            reload ~/.config/tmux/tmux.conf
