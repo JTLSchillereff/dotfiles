@@ -1,279 +1,253 @@
-NVIM CHEAT SHEET FOR THIS SETUP
-================================
+NVIM COMMAND REFERENCE FOR THIS SETUP
+=====================================
 
-Your setup is Kickstart-based with these core tools enabled:
-- Telescope
-- LSP + Mason
-- blink.cmp completion
-- Conform formatting
-- Neo-tree
-- mini.ai + mini.surround
-- Treesitter
-- indent guides
-- autopairs
-- 42 header
-
-Two useful things to know first:
-- Your leader key is <Space>
-- Relative numbers are enabled, so motions like 5j, 8k, 3w are worth using constantly
+Basics
+- <Space>: leader key
+- <Esc>: clear search highlight in normal mode
+- <Esc><Esc>: leave terminal mode
+- <leader>sk: search all configured keymaps
 
 
-1. MOTIONS THAT WILL MAKE THE BIGGEST DIFFERENCE
-================================================
-
-Stop thinking in arrow-key movement. Think in targets.
-
-Horizontal movement
-- w / b: jump by word
-- e / ge: jump to end of word
-- 0 / ^ / $: start of line / first non-blank / end of line
-- f<char> / t<char>: jump to or before a character on the line
-- ; / ,: repeat last f/t search forward/backward
-
-Vertical movement
-- j / k: line down/up
-- 5j / 10k: count-based movement
-- { / }: jump by paragraph
-- gg / G: top / bottom of file
-- 50G: go to line 50
-- Ctrl-d / Ctrl-u: half-page jump
-- Ctrl-f / Ctrl-b: full-page jump
-
-Editing operators
-- d + motion: delete
-- c + motion: change
-- y + motion: yank
-- Examples:
-  - diw: delete inner word
-  - ci": change inside quotes
-  - dap: delete a paragraph
-  - y$ : yank to end of line
-
-Text objects you should actually use
-- iw / aw: inner word / around word
-- i" / a" : inside / around quotes
-- i) / a) : inside / around parentheses
-- ip / ap: inner / around paragraph
-
-Best habit:
-- Prefer "verb + target" over selecting with the cursor
-- Example: instead of moving around and backspacing, use ciw, ci", da(
-
-
-2. PLUGIN FEATURES YOU ALREADY HAVE
+FILE, BUFFER, AND PROJECT NAVIGATION
 ===================================
 
-Telescope
-- <leader>sf: find files
-- <leader>sg: live grep in project
-- <leader>sw: search word under cursor
-- <leader>sd: diagnostics
-- <leader>sh: help tags
-- <leader>sk: search keymaps
-- <leader>sr: resume last Telescope search
-- <leader><leader>: switch buffers
-- <leader>/: fuzzy search current buffer
-- <leader>s/: grep only open files
-- <leader>sn: search your Neovim config
+Buffers
+- <leader><leader>: switch between open buffers with Telescope
+- <C-^> / <C-6>: switch to the alternate/previous buffer
+- [b: go to previous buffer
+- ]b: go to next buffer
+- <leader>bp: go to previous buffer
+- <leader>bn: go to next buffer
+- <leader>bd: delete/close the current buffer
+- :bnext: go to next buffer
+- :bprevious: go to previous buffer
+- :buffer <name>: switch to a buffer by name
+- :ls: list open buffers
+- :bd: delete/close the current buffer
 
-How to use it better
-- Use <leader>sf for navigation instead of opening the tree first
-- Use <leader>sg when you know text exists but not where
-- Inside Telescope, press Ctrl-/ in insert mode or ? in normal mode to see picker-specific mappings
+Harpoon
+- <leader>a: add the current file to Harpoon
+- <leader>m: open the Harpoon menu
+- <leader>1 through <leader>5: jump to Harpoon file slots 1-5
+- <leader>[: go to the previous Harpoon file
+- <leader>]: go to the next Harpoon file
 
-Neo-tree
+Files and recent files
+- <leader>sf: find files in the current project
+- <leader>s.: search recently opened files
+- <leader>sn: search files in your Neovim config
 - <Tab>: reveal current file in Neo-tree
-- Inside Neo-tree, <Tab> closes the tree window
+- <Tab> inside Neo-tree: close the Neo-tree window
 
-How to use it better
-- Use Neo-tree for structure and context
-- Use Telescope for actual jumping
-- Good combo: <Tab> to understand location, then <leader>sf or <leader>sg to move fast
+Project search
+- <leader>sg: live grep text across the project
+- <leader>sw: search the word under the cursor across the project
+- <leader>s/: live grep only open files
+- <leader>sr: resume the last Telescope picker
+- <leader>ss: list Telescope pickers
 
-LSP navigation
-These only work when a language server is attached.
+Current file search
+- <leader>/: fuzzy search inside the current buffer
+- /pattern: search forward in the current file
+- ?pattern: search backward in the current file
+- n: repeat search in the same direction
+- N: repeat search in the opposite direction
+- *: search forward for the word under the cursor
+- #: search backward for the word under the cursor
 
+Telescope picker controls
+- <C-/> in insert mode: show Telescope picker mappings
+- ? in normal mode: show Telescope picker mappings
+- <C-j> / <C-k>: move selection down/up in many Telescope pickers
+- <CR>: open selected result
+
+
+LSP NAVIGATION
+==============
+
+These only work when a language server is attached. This config currently enables clangd and lua_ls.
+
+Symbol jumps
 - grd: go to definition
 - grD: go to declaration
-- grr: find references
 - gri: go to implementation
 - grt: go to type definition
+- grr: find references
+- <C-t>: jump back after tag/LSP jumps
+- <C-o>: jump backward through jump history
+- <C-i>: jump forward through jump history
+
+Symbol search
+- gO: list symbols in the current document
+- gW: search workspace symbols
+
+Symbol actions
 - grn: rename symbol
-- gra: code action
-- gO: document symbols
-- gW: workspace symbols
-- <leader>q: send diagnostics to location list
-- <leader>th: toggle inlay hints
+- gra: code action for the current cursor position or visual selection
+- K: show hover documentation when supported by the active LSP
+- <leader>th: toggle inlay hints when supported by the active LSP
 
-How to use it better
-- Use grr before renaming to understand blast radius
-- Use gO for large files instead of manual scrolling
-- Use gW when you know the symbol kind but not the file
+Diagnostics
+- <leader>e: show diagnostic float at cursor
+- <leader>q: send diagnostics to the location list
+- <leader>sd: search diagnostics with Telescope
+- :lopen: open the location list
+- :lclose: close the location list
+- :copen: open the quickfix list
+- :cclose: close the quickfix list
 
-Formatting
-- <leader>f: format current buffer
-- Autoformat on save is enabled for most filetypes
-- C/C++ are excluded from format-on-save in current config
 
-Completion (blink.cmp)
-- Ctrl-Space: open completion or docs
-- Ctrl-n / Ctrl-p: next / previous item
-- Up / Down: next / previous item
-- Ctrl-e: hide menu
-- Ctrl-k: toggle signature help
-- Tab / Shift-Tab: move through snippet placeholders
+WINDOW AND SPLIT NAVIGATION
+===========================
 
-How to use it better
-- Do not wait for completion to be perfect; use a few typed chars, then Ctrl-n quickly
-- Use Ctrl-k when filling function arguments
+- <C-h>: move focus to the left split
+- <C-j>: move focus to the lower split
+- <C-k>: move focus to the upper split
+- <C-l>: move focus to the right split
+- :split: open a horizontal split
+- :vsplit: open a vertical split
+- :close: close the current window
+- :only: close all other windows
 
-mini.surround
-- saiw): surround inner word with ()
-- saiw": surround inner word with ""
-- sd": delete surrounding quotes
-- sr)" : replace ) with "
 
-mini.ai textobjects
+MOTIONS
+=======
+
+Horizontal movement
+- h / l: move left/right by character
+- w / b: move forward/backward by word
+- e / ge: move to next/previous word end
+- 0: move to start of line
+- ^: move to first non-blank character on line
+- $: move to end of line
+- f<char>: move to next character on the current line
+- t<char>: move before next character on the current line
+- F<char>: move to previous character on the current line
+- T<char>: move after previous character on the current line
+- ;: repeat last f/t/F/T motion forward
+- ,: repeat last f/t/F/T motion backward
+
+Vertical movement
+- j / k: move down/up by line
+- 5j / 10k: move down/up by count
+- gg: go to top of file
+- G: go to bottom of file
+- 50G: go to line 50
+- { / }: jump to previous/next paragraph
+- <C-d>: move down half a page
+- <C-u>: move up half a page
+- <C-f>: move down a full page
+- <C-b>: move up a full page
+- zz: center cursor line on screen
+- zt: move cursor line to top of screen
+- zb: move cursor line to bottom of screen
+
+Marks and jump history
+- ma: set mark a at the cursor
+- 'a: jump to the line of mark a
+- `a: jump to the exact position of mark a
+- '': jump to the previous jump line
+- ``: jump to the previous exact cursor position
+- <C-o>: jump backward through jump history
+- <C-i>: jump forward through jump history
+
+
+EDITING OPERATORS AND TEXT OBJECTS
+==================================
+
+Operators
+- d + motion: delete over a motion
+- c + motion: change over a motion
+- y + motion: yank over a motion
+- > + motion: indent over a motion
+- < + motion: unindent over a motion
+- = + motion: auto-indent over a motion
+
+Common edits
+- diw: delete inner word
+- ciw: change inner word
+- daw: delete around word
+- y$: yank to end of line
+- d}: delete to next paragraph
+- dap: delete around paragraph
+
+Text objects
+- iw / aw: inner word / around word
+- i" / a": inside / around double quotes
+- i' / a': inside / around single quotes
+- i) / a): inside / around parentheses
+- i] / a]: inside / around brackets
+- i} / a}: inside / around braces
+- ip / ap: inner / around paragraph
+
+mini.ai text objects
 - va): visually select around parentheses
 - ci": change inside quotes
-- yinq: yank inside next quotes
+- yinq: yank inside next quote
+- ci): change inside parentheses
 
-This is one of the highest-value parts of your setup.
-If you want more editing speed, learn textobjects and surround before adding more plugins.
-
-42 header
-- <F1>: insert/update 42 header
-- Auto-update on save is enabled
-
-Other useful built-ins in your setup
-- <C-h> <C-j> <C-k> <C-l>: move between splits
-- <Esc>: clear search highlight
-- <Esc><Esc> in terminal: leave terminal mode
+mini.surround
+- saiw): surround inner word with parentheses
+- saiw": surround inner word with double quotes
+- sd": delete surrounding double quotes
+- sr)": replace surrounding parentheses with double quotes
 
 
-3. WORKFLOWS TO PRACTICE
-========================
-
-Find and edit something in a project
-1. <leader>sg and search for text
-2. Jump to result
-3. Use ciw / ci" / dap style edits
-4. <leader>f to format if needed
-
-Understand a codebase faster
-1. Put cursor on symbol
-2. Use grd for definition
-3. Use grr for references
-4. Use gO for file symbols
-5. Use gW for workspace symbols
-
-Refactor safely
-1. grr to inspect references
-2. grn to rename
-3. <leader>sd to review diagnostics
-4. <leader>f to clean up formatting
-
-Move faster without overusing the tree
-1. <leader>sf to open files
-2. <leader><leader> to bounce between buffers
-3. <leader>/ to search inside current file
-4. <Tab> only when you need filesystem context
-
-
-4. YOUR BEST NEXT HABITS
-========================
-
-Use counts
-- 5j is better than j j j j j
-
-Use marks
-- ma sets mark a
-- 'a jumps to line of mark a
-- `a jumps to exact mark position
-- Ctrl-o and Ctrl-i move through jump history
-- Note: you disabled normal-mode <Tab>, which prevents accidental overlap with Ctrl-i
-
-Use search well
-- /pattern and n / N
-- * searches word under cursor forward
-- # searches word under cursor backward
-
-Use macros for repeated edits
-- qa start recording into register a
-- q stop recording
-- @a replay macro
-- 10@a replay 10 times
-
-
-5. FEATURES PRESENT IN YOUR REPO BUT CURRENTLY DISABLED
-=======================================================
-
-These exist in your config, but are commented out in init.lua right now:
-- extra Gitsigns keymaps
-- nvim-lint
-- nvim-dap debugging
-
-If you want more out of plugins, these are the next three to enable.
-
-Why they matter
-- Gitsigns: fast hunk review and staging inside the editor
-- Lint: catches issues on write/insert leave
-- DAP: real debugging without leaving Neovim
-
-Current note about git
-- Base gitsigns is enabled, so signs in the gutter work
-- The extra hunk keymaps file is not enabled yet, so mappings like ]c, [c, <leader>hs are not currently active
-
-
-6. A SIMPLE 7-DAY PRACTICE PLAN
-===============================
-
-Day 1
-- Use only w, b, e, 0, ^, $, f<char>, ;, ,
-
-Day 2
-- Replace visual editing with ciw, daw, ci", ci), dap
-
-Day 3
-- Use Telescope for all file and text navigation
-
-Day 4
-- Use grd, grr, gO, gW on every code file you open
-
-Day 5
-- Practice mini.surround: sa, sd, sr
-
-Day 6
-- Practice marks and Ctrl-o / Ctrl-i jump history
-
-Day 7
-- Record one macro and use it on a repetitive edit
-
-
-7. COMMANDS WORTH REMEMBERING
+COMPLETION AND SIGNATURE HELP
 =============================
 
-- :checkhealth
-- :Lazy
-- :Mason
-- :help <topic>
-- :Tutor
+blink.cmp
+- <C-Space>: open completion menu or documentation
+- <C-n>: select next completion item
+- <C-p>: select previous completion item
+- <Up> / <Down>: select previous/next completion item
+- <C-e>: close completion menu
+- <C-k>: toggle signature help
+- <Tab>: move to next snippet placeholder
+- <S-Tab>: move to previous snippet placeholder
 
-Best help queries for your setup
+
+FORMATTING
+==========
+
+- <leader>f: format the current buffer
+- :ConformInfo: show conform.nvim formatter status
+
+Notes
+- Lua is formatted by stylua.
+- Format-on-save is enabled for most filetypes.
+- C and C++ are excluded from format-on-save.
+
+
+GIT AND EXTERNAL TOOLS
+======================
+
+Gitsigns
+- Gutter signs are enabled for changed lines.
+- Extra hunk keymaps such as ]c, [c, and <leader>hs are not currently enabled.
+
+42 header
+- <F1>: insert or update the 42 header
+- Header auto-update on save is enabled
+
+
+HELP AND MAINTENANCE COMMANDS
+=============================
+
+- :checkhealth: run Neovim health checks
+- :Lazy: open lazy.nvim plugin manager
+- :Mason: open Mason tool/LSP installer
+- :help <topic>: open help for a topic
+- :Tutor: open Vim tutor
+- :Telescope help_tags: search help pages
+- :Telescope colorscheme: preview installed colorschemes
+
+Useful help topics
 - :help motion.txt
 - :help text-objects
 - :help telescope
 - :help lsp
+- :help quickfix
+- :help windows
 - :help mini-surround
 - :help ins-completion
-
-
-SHORT VERSION
-=============
-
-If you only focus on five things, make it these:
-- Learn operator + motion: ciw, diw, dap, ci", da(
-- Use Telescope constantly: <leader>sf, <leader>sg, <leader><leader>, <leader>/
-- Use LSP navigation: grd, grr, grn, gO
-- Use surround/textobjects: sa, sd, sr plus iw/i"/i)
-- Use counts, marks, and macros instead of repeated manual movement

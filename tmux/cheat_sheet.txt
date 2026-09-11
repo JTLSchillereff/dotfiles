@@ -1,110 +1,133 @@
-TMUX PRACTICE CHEAT SHEET
+TMUX CHEAT SHEET
 Based on ~/.config/tmux/tmux.conf
 
-Prefix
-- Your tmux prefix is either Ctrl-b or Ctrl-a.
-- In this sheet, "prefix" means press one of those, then the next key.
+PREFIX
+- Ctrl-b                       primary prefix
+- Ctrl-a                       secondary prefix
+- In this sheet, "prefix x" means press Ctrl-b or Ctrl-a, release it, then press x.
 
-Start With These Daily
-- prefix c            create a new window
-- prefix p            previous window
-- prefix 1..9         jump directly to window number
-- prefix w            list windows, then pick one
-- prefix ,            rename current window
-- prefix n            prompt for a new session name
+SESSIONS - KEYBOARD SHORTCUTS
+- prefix s                     list sessions and switch to one
+- prefix o                     open tmux-sessionx session/project switcher
+- prefix n                     prompt for a new session name and create it
+- prefix $                     rename the current session
+- prefix d                     detach from tmux without closing the session
+- prefix (                     switch to the previous session
+- prefix )                     switch to the next session
+- prefix L                     switch back to the last used session
+- prefix f                     open ~/scripts/tmux-sessionizer in a new window
 
-Fast Window Jumping
-- Use prefix 1..9 as the main habit. This is the fastest way to move between windows.
-- Your config overrides tmux's usual "next window" key on prefix n, so direct number jumps matter even more here.
-- Keep a stable layout:
-  1 editor
-  2 server
-  3 tests
-  4 git / shell
-- Rename windows so the status bar is easy to scan with prefix w.
-- Use prefix c to make a new window, then prefix , immediately to name it.
+SESSIONS - SHELL COMMANDS
+- tmux ls                      list all live tmux sessions
+- tmux new -s NAME             create a new session named NAME
+- tmux new -s NAME -c DIR      create a new session starting in DIR
+- tmux new -A -s NAME          attach to NAME if it exists, otherwise create it
+- tmux new -A -s NAME -c DIR   attach to NAME if it exists, otherwise create it in DIR
+- tmux attach                  attach to the most recent session
+- tmux attach -t NAME          attach to session NAME
+- tmux switch -t NAME          switch current client to session NAME
+- tmux rename-session NAME     rename the current session
+- tmux rename-session -t OLD NEW
+                               rename session OLD to NEW
+- tmux detach                  detach the current client from tmux
+- tmux kill-session -t NAME    permanently close session NAME
+- tmux kill-server             permanently close every tmux session
 
-Pane Management
-- prefix |            split left/right
-- prefix -            split top/bottom
-- prefix o            move to next pane
-- prefix ;            go back to last active pane
-- prefix z            zoom/unzoom pane
-- prefix m            zoom/unzoom pane (custom binding)
+SAME WINDOWS ON TWO TERMINALS, INDEPENDENTLY
+- Attaching both terminals directly to the same session also shares the selected
+  window: switching windows on one terminal switches the other terminal too.
+- To share all windows but select a different window on each screen, create a
+  grouped session for the second terminal:
+    Terminal 1: tmux new -A -s WORK
+    Terminal 2: tmux new -t WORK -s WORK-2
+- WORK and WORK-2 now share the same windows. Creating, renaming, or closing a
+  window is reflected in both, but each terminal can select its own window.
+- Later, reconnect with: tmux attach -t WORK   or   tmux attach -t WORK-2
+- tmux list-sessions           grouped sessions are marked with "(group ...)"
 
-Pane Resizing
-- prefix h            resize pane left
-- prefix j            resize pane down
-- prefix k            resize pane up
-- prefix l            resize pane right
+SESSION SAFETY
+- Detach when you want to leave and come back later: prefix d.
+- Kill only when you are finished with that workspace: tmux kill-session -t NAME.
+- Closing the last pane in the last window of a session also destroys that session.
+- tmux ls only shows live sessions. If nothing is running, check resurrect saves.
 
-Pane And Vim Movement
-- Plugin installed: vim-tmux-navigator
-- Usually Ctrl-h / Ctrl-j / Ctrl-k / Ctrl-l moves between Vim splits and tmux panes.
-- This is most useful when you work in Vim inside tmux and want pane movement to feel the same.
+WINDOWS - KEYBOARD SHORTCUTS
+- prefix c                     create a new window in the current pane directory
+- prefix 1..9                  jump to window number 1..9
+- prefix p                     previous window
+- prefix w                     list windows and sessions, then pick one
+- prefix ,                     rename the current window
+- prefix &                     kill the current window after confirmation
 
-Copy Mode
-- prefix v            enter copy mode
-- In copy mode:
-  v                   begin selection
-  y                   copy selection
-- mode-keys is set to vi, so movement in copy mode follows Vim-style keys.
+WINDOWS - SHELL COMMANDS
+- tmux list-windows            list windows in the current session
+- tmux list-windows -a         list windows in all sessions
+- tmux new-window              create a new window
+- tmux new-window -n NAME      create a new window named NAME
+- tmux new-window -c DIR       create a new window starting in DIR
+- tmux rename-window NAME      rename the current window
+- tmux select-window -t N      switch to window number N
+- tmux kill-window -t N        kill window number N
 
-Sessions
-- prefix n            prompt for a new session name, then create it
-- prefix s            built-in tmux session picker
-- prefix f            open tmux-sessionizer helper in a new window
-- Plugin installed: tmux-sessionx
-  - configured bind is prefix o
-  - note: tmux also uses prefix o for next pane, so if sessionx is active on prefix o, that overlaps with the normal tmux binding
-  - if prefix o does not move to next pane, that plugin binding is the reason
+PANES - KEYBOARD SHORTCUTS
+- prefix |                     split pane left/right in the current directory
+- prefix -                     split pane top/bottom in the current directory
+- prefix o                     move to next pane if sessionx has not taken this binding
+- prefix ;                     go back to the last active pane
+- prefix z                     zoom or unzoom the current pane
+- prefix m                     zoom or unzoom the current pane
+- prefix x                     kill the current pane after confirmation
+- prefix h                     resize pane left
+- prefix j                     resize pane down
+- prefix k                     resize pane up
+- prefix l                     resize pane right
 
-Multiple Sessions
-- Think of each tmux session as a separate project workspace.
-- Good session names are project names: dotfiles, api, website, notes.
-- prefix o            open tmux-sessionx fuzzy session/project switcher
-- prefix s            open tmux's built-in session picker
-- prefix $            rename current session
-- prefix d            detach from tmux without closing the session
+PANES - SHELL COMMANDS
+- tmux split-window -h         split current pane left/right
+- tmux split-window -v         split current pane top/bottom
+- tmux split-window -h -c DIR  split left/right starting in DIR
+- tmux split-window -v -c DIR  split top/bottom starting in DIR
+- tmux list-panes              list panes in the current window
+- tmux list-panes -a           list panes in all sessions
+- tmux select-pane -L          move to pane on the left
+- tmux select-pane -D          move to pane below
+- tmux select-pane -U          move to pane above
+- tmux select-pane -R          move to pane on the right
+- tmux resize-pane -L 5        resize pane left by 5 cells
+- tmux resize-pane -D 5        resize pane down by 5 cells
+- tmux resize-pane -U 5        resize pane up by 5 cells
+- tmux resize-pane -R 5        resize pane right by 5 cells
+- tmux resize-pane -Z          zoom or unzoom the current pane
+- tmux kill-pane               kill the current pane
 
-Useful Session Commands
-- tmux ls                                      list sessions
-- tmux new -s project-name                    create a session
-- tmux new -s project-name -c ~/path/project  create a session in a directory
-- tmux attach -t project-name                 attach to an existing session
-- tmux new -A -s project-name -c ~/path       attach if it exists, create if not
-- tmux rename-session -t old-name new-name    rename a session
-- tmux kill-session -t project-name           close a session
+COPY MODE
+- prefix v                     enter copy mode
+- v                            begin selection in copy mode
+- y                            copy selection to clipboard and leave copy mode
 
-Save And Restore Sessions
-- Plugin installed: tmux-resurrect
-- Plugin installed: tmux-continuum
-- prefix Ctrl-s       manually save all tmux sessions
-- prefix Ctrl-r       restore the latest saved tmux state
-- Continuum auto-saves periodically and auto-restores on startup.
-- Resurrect saves the whole tmux server state, not one project at a time.
-- That means all sessions, windows, panes, paths, and captured pane contents are saved together.
+CONFIG
+- prefix r                     reload ~/.config/tmux/tmux.conf
+- prefix ?                     show all key bindings
+- prefix :                     open the tmux command prompt
+- tmux source-file ~/.config/tmux/tmux.conf
+                               reload config from the shell
+- tmux show-options -g         show global tmux options
+- tmux list-keys               show all active key bindings
 
-Reload Config
-- prefix r            reload ~/.config/tmux/tmux.conf
+SAVE AND RESTORE
+- prefix Ctrl-s                save all tmux sessions with tmux-resurrect
+- prefix Ctrl-r                restore the latest tmux-resurrect save
+- tmux-continuum               auto-saves periodically
+- Saved layouts are under ~/.local/share/tmux/resurrect on this machine
+- tmux-resurrect saves the tmux server state: sessions, windows, panes, paths, and captured pane contents
 
-Useful Defaults Worth Practicing
-- prefix d            detach session
-- tmux attach         reattach from shell
-- prefix ?            show all key bindings
-- prefix :            command prompt for raw tmux commands
-
-Suggested 10-Minute Practice
-1. Create 4 windows and name them: editor, server, tests, git.
-2. Jump between them using prefix 1..4 until it feels automatic.
-3. Use prefix w and select a window from the list.
-4. Split one window with | and -, then move around panes with prefix o and prefix ;.
-5. Resize panes with prefix h/j/k/l.
-6. Enter copy mode with prefix v, select with v, and copy with y.
-7. Detach with prefix d and reattach from shell with tmux attach.
-
-Recommended Habits
-- Prefer more windows, fewer panes, when tasks are distinct.
-- Use pane splits for one task that needs side-by-side context.
-- Keep low window numbers reserved for repeat roles so prefix 1..4 becomes muscle memory.
-- Rename windows immediately; unnamed windows are harder to jump to quickly.
+USEFUL INSPECTION COMMANDS
+- tmux display-message -p '#S' show current session name
+- tmux display-message -p '#W' show current window name
+- tmux display-message -p '#P' show current pane index
+- tmux list-sessions -F '#{session_name}: #{session_windows} windows'
+                               list sessions with window counts
+- tmux list-windows -a -F '#{session_name}:#{window_index} #{window_name}'
+                               list every window in every session
+- tmux list-panes -a -F '#{session_name}:#{window_index}.#{pane_index} #{pane_current_path}'
+                               list every pane and its current path
